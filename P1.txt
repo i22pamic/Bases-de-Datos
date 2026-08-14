@@ -1,0 +1,24 @@
+4 
+
+drop table "tabla" cascade constraints;
+
+5 
+
+insert into votantes values (30673845, 'Maria Gonzalez Ramirez', 'Doctorado', 'Activo', 'goram@telefonica.es', 1, '21/08/1989', 677544822);
+
+6
+
+select * from votantes;
+
+7 
+
+delete from votantes where (DNI = 30673845);
+
+9
+
+select nombre, tipo, fecha from eventos;
+
+10
+
+select nombre||tipo as convocatoria  from eventos;
+

@@ -1,0 +1,108 @@
+1-
+
+DECLARE
+    CURSOR c IS SELECT * FROM votantes WHERE SUBSTR(dni,-1,1) LIKE localidad + 1;
+    persona votantes%rowtype;
+    contador number :=0;
+BEGIN
+    OPEN c;
+    LOOP
+        FETCH c INTO persona;
+        EXIT WHEN c%NOTFOUND;
+        dbms_output.put_line(persona.nombrecompleto);
+        contador := contador +1;
+    END LOOP;
+    dbms_output.put_line('Hay un total de ' || contador || ' personas');
+    CLOSE c;
+END;
+
+
+DECLARE
+    CURSOR c IS SELECT * FROM votantes WHERE SUBSTR(dni,-1,1) LIKE localidad + 1;
+    persona votantes%rowtype;
+    contador number :=0;
+BEGIN
+    OPEN c;
+    FETCH c INTO persona;
+    WHILE c%FOUND LOOP
+        dbms_output.put_line(persona.nombrecompleto);
+        contador := contador +1;
+        FETCH c INTO persona;
+    END LOOP;
+    dbms_output.put_line('Hay un total de ' || contador || ' personas');
+    CLOSE c;
+END;
+
+
+DECLARE
+    CURSOR c IS SELECT * FROM votantes WHERE SUBSTR(dni,-1,1) LIKE localidad + 1;
+    contador number :=0;
+BEGIN
+    FOR persona in c LOOP
+        dbms_output.put_line(persona.nombrecompleto);
+        contador := contador +1;
+    END LOOP;
+    dbms_output.put_line('Hay un total de ' || contador || ' personas');
+END;
+
+2-
+
+DECLARE
+    CURSOR c IS 
+        SELECT nombrecompleto, DECODE(provincia,1, 'Madrid',nombre) ubi     
+        FROM votantes,localidades 
+        WHERE idlocalidad = localidad;
+BEGIN
+    FOR row IN c LOOP
+        dbms_output.put_line(row.nombrecompleto || ' es de ' || row.ubi);
+    END LOOP;
+END;
+
+3-
+
+DECLARE
+    CURSOR c1 IS SELECT dni FROM votantes ORDER BY dni DESC;
+    CURSOR c2 IS SELECT dni FROM votantes WHERE dni < (SELECT MAX(v.dni) FROM votantes v) ORDER BY dni DESC;
+    num1 NUMBER;
+    num2 NUMBER;
+BEGIN
+    OPEN c1;
+    OPEN c2;
+    FETCH c1 INTO num1;
+    FETCH c2 INTO num2;
+    WHILE c2%FOUND LOOP
+        dbms_output.put_line(num1 || ' va antes que ' || num2);
+        FETCH c1 INTO num1;
+        FETCH c2 INTO num2;
+    END LOOP;
+    dbms_output.put_line(num1 || ' es el menor');
+END;
+
+DECLARE
+    CURSOR c IS SELECT dni FROM votantes ORDER BY dni DESC;
+    dni1 NUMBER;
+    dni2 NUMBER;
+BEGIN
+    FOR linea IN c LOOP
+        dni1 := linea.dni;
+        IF dni2 > dni1 THEN
+            dbms_output.put_line(dni2 || ' va antes que ' || dni1);
+        END IF;
+        dni2 := dni1;
+        END LOOP;
+    dbms_output.put_line(dni2 || ' es el mejor');
+END;
+
+4-
+
+DECLARE
+    CURSOR c IS SELECT dni, COUNT(votante) as conteo  FROM votantes,consultas WHERE dni=votante GROUP BY votante ORDER BY 2 DESC;
+    media NUMBER;
+BEGIN
+    SELECT AVG(COUNT(votante)) INTO media FROM votantes,consultas WHERE dni=votante GROUP BY votante;
+    FOR linea IN c LOOP
+        IF linea.conteo > media THEN
+            dbms_output.put_line(linea.dni || ' ha participado ' || linea.conteo || ' veces');
+        END IF;
+        END LOOP;
+END;

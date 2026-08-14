@@ -1,0 +1,85 @@
+1-
+
+DECLARE 
+    CURSOR votantes IS SELECT presidente as nombrecompleto FROM partidos;
+    letra1 VARCHAR2(2);
+    letra2 VARCHAR2(2);
+    letra3 VARCHAR2(2);
+BEGIN
+    FOR registro IN votantes LOOP
+        letra1 := SUBSTR(registro.nombrecompleto, INSTR(registro.nombrecompleto,' ',1,1)-1,1);
+        letra2 := SUBSTR(registro.nombrecompleto, INSTR(registro.nombrecompleto,' ',1,2)-1,1);
+        letra3 := SUBSTR(registro.nombrecompleto, INSTR(registro.nombrecompleto,' ',1,3)-1,1);
+        IF letra1 = 'o' AND letra2 = 'o' AND letra3 = 'o' THEN 
+            dbms_output.put_line(registro.nombrecompleto);
+        END IF;
+    END LOOP;
+END;
+
+2- 
+
+DECLARE 
+    CURSOR c IS 
+        SELECT nombrecompleto, fechacreacion 
+        FROM partidos 
+        ORDER BY fechacreacion;
+    
+    fecha_anterior DATE;
+    dias_totales NUMBER;
+    anos NUMBER;
+    meses NUMBER;
+    dias NUMBER;
+    contador NUMBER := 0;
+BEGIN
+    FOR registro IN c LOOP
+            -- Si no es el primero, calcular la diferencia desde el partido anterior
+        IF contador = 1 THEN
+            dias_totales := TRUNC(registro.fechacreacion - fecha_anterior);
+
+            anos  := TRUNC(dias_totales / 365);
+            meses := TRUNC(MOD(dias_totales,365) / 30);
+            dias  := TRUNC(MOD(MOD(dias_totales,365),30));
+
+            dbms_output.put_line('   Tiempo transcurrido desde el anterior: ' || 
+                                 anos || ' años, ' ||
+                                 meses || ' meses, ' ||
+                                 dias || ' días');
+        END IF;
+        -- Mostrar el partido y su fecha de creación
+        dbms_output.put_line('Partido: ' || registro.nombrecompleto || 
+                             ' - Creado el: ' || TO_CHAR(registro.fechacreacion,'DD/MM/YYYY'));
+
+
+        -- Guardar la fecha actual como referencia para el próximo bucle
+        fecha_anterior := registro.fechacreacion;
+        contador := 1;
+    END LOOP;
+END;
+
+3-
+
+DECLARE 
+    CURSOR p IS SELECT idpartido, nombrecompleto FROM partidos;
+    CURSOR e IS SELECT partido, resultado FROM eventos_resultados;
+    
+    partido p%rowtype;
+    evento e%rowtype;
+    total NUMBER := 0;
+    
+BEGIN
+    FOR partido IN p LOOP
+        total:=0;
+        FOR res IN e LOOP
+            IF partido.idpartido = res.partido THEN
+                total := total + res.resultado;
+            END IF;
+        END LOOP;
+        dbms_output.put_line(partido.nombrecompleto || ' -> ' || total);
+    END LOOP;
+END;
+
+PEREZA 
+.
+.
+.
+

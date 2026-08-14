@@ -1,0 +1,118 @@
+1
+
+select nombrecompleto 
+from votantes
+where substr(dni,-1,1) = localidad + 1;
+
+2
+
+select votantes.nombrecompleto, DECODE(localidades.nombre, 'Cordoba', 'Madrid','Montilla','Madrid','Baena','Madrid', nombre) nombre
+from votantes
+join localidades
+on votantes.localidad = localidades.idlocalidad;
+
+3
+
+select p.siglas
+from partidos p
+join eventos_resultados e
+on e.partido = p.idpartido
+group by p.siglas
+having count(e.evento) = (
+    select max(count(e.evento))
+    from eventos_resultados e
+    join partidos p on e.partido = p.idpartido
+    group by e.partido);
+
+4
+
+select dni 
+from votantes 
+where fechanacimiento = (
+    select min(fechanacimiento) 
+    from votantes 
+    where fechanacimiento > (
+        select min(fechanacimiento)
+        from votantes));
+
+5
+
+select v.dni, count(votante) 
+from votantes v
+join consultas c
+on v.dni = c.votante
+group by v.dni
+order by count(votante) desc;
+
+6
+
+select v.dni, count(votante) 
+from votantes v
+join consultas c
+on v.dni = c.votante
+group by v.dni
+having count(votante) > (
+    select avg(count(votante))
+    from consultas c
+    join votantes v
+    on v.dni = c.votante
+    group by v.dni
+)
+order by count(votante) desc;
+
+7
+
+select v.nombrecompleto
+from votantes v
+join consultas c
+on v.dni = c.votante
+group by v.nombrecompleto
+having count(votante) > (
+    select avg(count(votante))
+    from consultas c
+    join votantes v
+    on v.dni = c.votante
+    group by v.dni
+);
+
+8
+
+select v.dni, count(votante) 
+from (
+    select * from votantes where dni != (
+        select dni 
+        from votantes 
+        where fechanacimiento = (
+            select min(fechanacimiento) 
+            from votantes 
+            where fechanacimiento > (
+                select min(fechanacimiento)
+                from votantes))
+        )
+    ) v
+join consultas c
+on v.dni = c.votante
+group by v.dni
+order by count(votante) desc;
+
+
+Otra forma
+
+select v.dni, count(votante) 
+from votantes v
+join consultas c
+on v.dni = c.votante
+where v.dni != (
+    select dni 
+    from votantes 
+    where fechanacimiento = (
+        select min(fechanacimiento) 
+        from votantes 
+        where fechanacimiento > (
+            select min(fechanacimiento)
+            from votantes))
+    )
+group by v.dni
+order by count(votante) desc;
+
+

@@ -1,0 +1,101 @@
+1-
+
+set serveroutput on;
+DECLARE
+fecha DATE :=sysdate;
+BEGIN
+dbms_output.put_line('Hola mundo, hoy es el dia ' || fecha);
+END;
+
+2-
+
+set serveroutput on;
+DECLARE
+nombre votantes.nombrecompleto%type;
+correo votantes.email%type;
+mydni NUMBER := 30983712;
+BEGIN
+SELECT nombrecompleto,email INTO nombre, correo FROM votantes WHERE dni = mydni;
+dbms_output.put_line(nombre || ' con correo: ' || correo);
+END;
+
+3-
+
+DECLARE
+nombre votantes.nombrecompleto%type;
+nombresolo VARCHAR2(50);
+correo votantes.email%type;
+mydni NUMBER:= 30983712;
+BEGIN
+SELECT nombrecompleto,email INTO nombre,correo FROM votantes WHERE dni = mydni;
+nombresolo :=  SUBSTR(nombre,1,INSTR(nombre,' '));
+dbms_output.put_line(nombresolo || ' con correo: ' || correo);
+END;
+
+4-
+
+DECLARE
+apellidos votantes.nombrecompleto%type;
+mydni votantes.dni%type := 30983712;
+BEGIN
+SELECT SUBSTR(nombrecompleto,INSTR(nombrecompleto,' ')) INTO apellidos FROM votantes WHERE dni = mydni;
+dbms_output.put_line('Pepe' || apellidos);
+END;
+
+5-
+
+DECLARE
+nombre votantes.nombrecompleto%type;
+mydni votantes.dni%type;
+BEGIN
+SELECT nombrecompleto,dni INTO nombre,mydni FROM votantes WHERE fechanacimiento = (SELECT MIN(v.fechanacimiento) FROM votantes v);
+dbms_output.put_line('El señor ' || nombre || ' con dni: ' || mydni || ' es el votante mas longevo');
+END;
+
+6-
+
+DECLARE
+nombre1 votantes.nombrecompleto%type;
+correo1 votantes.email%type;
+nombre2 votantes.nombrecompleto%type;
+correo2 votantes.email%type;
+BEGIN
+SELECT nombrecompleto,email INTO nombre1,correo1 FROM votantes WHERE fechanacimiento = (SELECT MIN(v.fechanacimiento) FROM votantes v);
+dbms_output.put_line(nombre1 || ' -- Email: ' || correo1);
+SELECT nombrecompleto,email INTO nombre2,correo2 FROM votantes WHERE fechanacimiento = (SELECT MAX(v.fechanacimiento) FROM votantes v);
+dbms_output.put_line(nombre2 || ' -- Email: ' || correo2);
+END;
+
+7-
+
+set serveroutput on;
+DECLARE
+apellido1 votantes.nombrecompleto%type;
+apellido2 votantes.nombrecompleto%type;
+BEGIN
+SELECT SUBSTR(nombrecompleto, INSTR(nombrecompleto,' ',1,1),INSTR(nombrecompleto,' ',1,2) - INSTR(nombrecompleto,' ',1,1) )  INTO apellido2 FROM votantes WHERE fechanacimiento = (
+    SELECT MAX(v.fechanacimiento) FROM votantes v);
+SELECT SUBSTR(nombrecompleto, INSTR(nombrecompleto,' ',1,1),INSTR(nombrecompleto,' ',1,2) - INSTR(nombrecompleto,' ',1,1) )  INTO apellido1 FROM votantes WHERE fechanacimiento = (
+    SELECT MAX(v.fechanacimiento) FROM votantes v WHERE v.fechanacimiento < (
+        SELECT MAX(t.fechanacimiento) FROM votantes t));
+dbms_output.put_line('El hijo se llama Juan ' || apellido1 ||apellido2);
+END;
+
+8-
+
+DECLARE
+id1 NUMBER; 
+id2 NUMBER;
+p1 NUMBER;
+p2 NUMBER;
+suma NUMBER;
+numero NUMBER;
+BEGIN
+SELECT MIN(idlocalidad) INTO id1 FROM localidades ORDER BY idlocalidad;
+SELECT MIN(idlocalidad)+1 INTO id2 FROM localidades ORDER BY idlocalidad;
+SELECT numerohabitantes INTO p1 FROM localidades WHERE idlocalidad = id1;
+SELECT numerohabitantes INTO p2 FROM localidades WHERE idlocalidad = id2;
+suma := p1 + p2;
+SELECT COUNT(nombre) INTO numero FROM localidades WHERE numerohabitantes > suma;
+dbms_output.put_line('Hay ' || numero || ' con mas habitantes que ' || suma);
+END;

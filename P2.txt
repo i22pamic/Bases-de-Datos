@@ -1,0 +1,44 @@
+1
+
+select nombrecompleto from votantes where nombrecompleto like '%n';
+
+2
+
+select dni from votantes where dni like '%5%5%5%';
+
+3
+
+select nombrecompleto from votantes where fechanacimiento > '01/01/1990';
+
+4
+
+select nombrecompleto, nombre from votantes join localidades on votantes.localidad = localidades.idlocalidad where localidades.numerohabitantes > 300000;
+
+5
+
+select nombrecompleto, comunidad from votantes join localidades on votantes.localidad = localidades.idlocalidad join provincias on localidades.provincia = provincias.idprovincia  where localidades.numerohabitantes > 300000;
+
+6
+
+select partido, count(partido) as conteo from consultas_datos group by partido having count(partido) > 0;
+
+7
+
+select partido, count(partido) from consultas_datos group by partido;
+
+8
+
+select nombrecompleto from partidos join consultas_datos on partidos.idpartido = consultas_datos.partido group by nombrecompleto having count(consultas_datos.partido) > 10;
+
+9
+
+select nombrecompleto, count(consultas_datos.partido) as conteo from partidos join consultas_datos on partidos.idpartido = consultas_datos.partido group by nombrecompleto having count(consultas_datos.partido) > 10;
+
+10 
+
+select nombrecompleto, count(consultas_datos.partido) as conteo
+from partidos join consultas_datos on partidos.idpartido = consultas_datos.partido
+where consultas_datos.respuesta = 'Si' and consultas_datos.certidumbre > 0.8
+group by nombrecompleto;
+
+

@@ -1,0 +1,101 @@
+1
+
+select dni from votantes where telefono like '%6%6%' and telefono not like '%6%6%6%6%';
+
+2
+
+select dni
+from votantes
+where telefono like '%66%6%' or telefono like '%6%66%' and telefono not like '%6%6%6%6%';
+
+3
+
+select  localidades.nombre, provincias.nombre
+from localidades join provincias
+on localidades.provincia = provincias.idprovincia
+where substr(localidades.numerohabitantes,-1,1) = localidades.provincia;
+
+4
+
+select  nombrecompleto
+from votantes
+where substr(telefono,-1,1) = substr(dni,-1,1);
+
+5
+
+select nombrecompleto
+from votantes
+where nombrecompleto like '%s%' and fechanacimiento < '12/02/1990';
+
+6
+
+select distinct votante 
+from consultas
+order by votante desc;
+
+7
+
+select votante 
+from consultas
+group by votante
+having count(votante) > 3;
+
+8
+
+select nombrecompleto, count(consultas.votante) as conteo 
+from votantes
+join consultas
+on consultas.votante = votantes.dni
+group by nombrecompleto
+having count(consultas.votante) > 3
+order by conteo asc;
+
+9
+
+select distinct nombrecompleto, localidades.nombre
+from votantes
+join consultas
+on consultas.votante = votantes.dni
+join localidades
+on localidades.idlocalidad = votantes.localidad
+where localidades.numerohabitantes > 300000;
+
+10
+
+select  partidos.nombrecompleto, max(consultas_datos.certidumbre) 
+from partidos
+join consultas_datos
+on consultas_datos.partido = partidos.idpartido
+group by partidos.nombrecompleto;
+
+11
+
+select  votantes.nombrecompleto, avg(consultas_datos.certidumbre) 
+from votantes
+join consultas
+on consultas.votante = votantes.dni
+join consultas_datos
+on consultas_datos.consulta = consultas.idconsulta
+where respuesta = 'Si'
+group by votantes.nombrecompleto;
+
+12
+
+select  votantes.nombrecompleto, avg(consultas_datos.certidumbre) 
+from votantes
+join consultas
+on consultas.votante = votantes.dni
+join consultas_datos
+on consultas_datos.consulta = consultas.idconsulta
+where respuesta = 'Si'
+having avg(consultas_datos.certidumbre) > 0.5 and  avg(consultas_datos.certidumbre) < 0.8
+group by votantes.nombrecompleto;
+
+13
+
+select  partidos.nombrecompleto, avg(consultas_datos.certidumbre) 
+from partidos
+join consultas_datos
+on consultas_datos.partido = partidos.idpartido
+where respuesta = 'No' and certidumbre > 0.6
+group by nombrecompleto;

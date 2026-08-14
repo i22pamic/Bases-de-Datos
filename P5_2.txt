@@ -1,0 +1,176 @@
+1-
+
+FORMA RARA
+
+DECLARE
+    CURSOR c IS 
+        select dni, count(idconsulta) as conteo 
+        from votantes,consultas 
+        where votante=dni group by dni;
+    maximo NUMBER:= 0;
+    minimo NUMBER:= 1000;
+    percentil NUMBER;
+BEGIN
+    FOR persona IN c LOOP
+    IF persona.conteo > maximo
+        THEN maximo := persona.conteo;
+    END IF;
+    IF persona.conteo < minimo 
+        THEN minimo := persona.conteo;
+    END IF;
+    END LOOP;
+    FOR persona IN c LOOP
+    IF persona.dni mod 2 != 0 THEN
+        percentil := ((persona.conteo - minimo)/(maximo - minimo))*100;
+        dbms_output.put_line(persona.dni || ' está en el percentil ' || percentil);
+    END IF;
+    END LOOP;
+END;
+    
+
+2- 
+
+DROP TABLE DNIERRORES;
+
+CREATE TABLE DNIERRORES (
+    dni NUMBER NOT NULL,
+    motivo VARCHAR2(50) NOT NULL);
+    
+DECLARE
+    CURSOR votantes IS SELECT dni FROM votantes;
+    
+    errores NUMBER:=0;
+    longitud NUMBER;
+    total NUMBER:= 2;
+    EXCEPTION_ERROR_LENGTH EXCEPTION;
+BEGIN
+    SELECT COUNT(dni) INTO total from votantes;
+    FOR registro IN votantes LOOP
+        BEGIN
+            longitud:=LENGTH(registro.dni);
+            IF longitud != 8 
+                THEN RAISE EXCEPTION_ERROR_LENGTH;
+            END IF;
+        EXCEPTION
+            WHEN EXCEPTION_ERROR_LENGTH THEN
+                dbms_output.put_line(registro.dni);
+                errores:= errores + 1;
+                INSERT INTO DNIERRORES (dni,motivo) VALUES (registro.dni,'longitud errónea');
+        END;
+    END LOOP;
+    dbms_output.put_line('Ha fallado ' || errores || ' DNI del total de ' || total);
+END;
+
+3-
+
+DECLARE
+    CURSOR elecciones IS 
+        SELECT nombrecompleto, tipo, AVG(resultado) AS conteo 
+        FROM partidos,eventos,eventos_resultados 
+        WHERE idpartido=partido AND idevento = evento
+        GROUP BY nombrecompleto, tipo
+        ORDER BY nombrecompleto, tipo;
+    
+    categoria VARCHAR2(20);
+BEGIN
+    FOR registro IN elecciones LOOP
+        IF registro.conteo < 0.1 THEN categoria := 'malo';
+        ELSIF registro.conteo >= 0.1 and registro.conteo < 0.3 THEN categoria:= 'medio';
+        ELSE categoria:= 'bueno';
+        END IF;
+        
+        dbms_output.put_line(
+            'PARTIDO: ' || registro.nombrecompleto ||
+            ' TIPO: ' || registro.tipo ||
+            ' CATEGORIA: ' || categoria);
+    END LOOP;
+END;
+        
+4-
+
+DROP TABLE VOTANTES_ANTIGUOS;
+
+CREATE TABLE VOTANTES_ANTIGUOS (
+    dni NUMBER NOT NULL,
+    nombrecompleto varchar2(30),
+    email VARCHAR2(30),
+    fechanacimiento DATE,
+    sueldo NUMBER);
+    
+DECLARE 
+    CURSOR votantes IS 
+        SELECT dni,nombrecompleto,email,fechanacimiento,situacionlaboral
+        FROM votantes
+        WHERE fechanacimiento < '1/1/1980';
+        
+    total number:=0;
+    sueldo number;
+BEGIN
+    FOR registro IN votantes LOOP
+        total := total +1;
+        IF registro.situacionlaboral = 'Activo' THEN sueldo:= 1500;
+        ELSE sueldo:=0;
+        END IF;
+        
+        INSERT INTO VOTANTES_ANTIGUOS (dni,nombrecompleto,email,fechanacimiento,sueldo)
+        VALUES (registro.dni,registro.nombrecompleto,registro.email,registro.fechanacimiento,sueldo);
+        
+        dbms_output.put_line(
+            registro.nombrecompleto || 
+            ' salario: ' || sueldo ||
+            ' se ha añadido a la nueva tabla.');
+        
+    END LOOP;
+    
+    dbms_output.put_line('Se han añadido un total de '
+    || total || ' personas.');
+END;
+
+5-
+
+DECLARE
+    CURSOR votantes IS SELECT nombrecompleto FROM votantes_antiguos;
+    
+    nombre VARCHAR2(20);
+    letras NUMBER;
+    total NUMBER:=0;
+BEGIN
+    FOR registro IN votantes LOOP
+        nombre:= SUBSTR(registro.nombrecompleto, 1, INSTR(registro.nombrecompleto,' ',1)-1);
+        letras :=  INSTR(registro.nombrecompleto,' ') -1;
+        total := total + letras;
+        dbms_output.put_line(nombre || ' tiene ' || letras || ' letras');
+    END LOOP;
+    dbms_output.put_line('En total hay: ' || total );
+END;
+
+6-
+
+DECLARE
+    CURSOR votantes IS SELECT nombrecompleto,fechanacimiento FROM votantes_antiguos ORDER BY fechanacimiento ASC;
+    CURSOR votantes2 IS SELECT nombrecompleto,fechanacimiento FROM votantes_antiguos ORDER BY fechanacimiento ASC;
+    nombre VARCHAR2(20);
+    letras NUMBER;
+    letras2 NUMBER;
+    contador NUMBER:=0;
+BEGIN
+    FOR registro IN votantes LOOP
+        contador:=0;
+        nombre:= SUBSTR(registro.nombrecompleto, 1, INSTR(registro.nombrecompleto,' ',1)-1);
+        letras :=  INSTR(registro.nombrecompleto,' ') -1;
+        dbms_output.put_line(registro.nombrecompleto || ' tiene más letras que:');
+        FOR registro2 IN votantes2 LOOP
+            letras2 := INSTR(registro2.nombrecompleto,' ') -1;
+            IF letras > letras2 AND registro.fechanacimiento < registro2.fechanacimiento THEN
+                contador := 1;
+                dbms_output.put_line('  - ' || registro2.nombrecompleto);
+            END IF;
+        END LOOP;
+        IF contador = 0 THEN
+        dbms_output.put_line('  [Nadie cumple esta condicion]');
+        END IF;
+    END LOOP;
+END;
+
+
+
